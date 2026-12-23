@@ -3,7 +3,7 @@
 
 **DSA 210 – Introduction to Data Science · Term Project · Polat Aksoy**
 
-> 🚧 Work in progress. EDA and hypothesis tests are done. A simple prediction model is coming next.
+> 🚧 Work in progress. EDA, hypothesis tests and a simple prediction model are done. Final summary is coming next.
 
 ---
 
@@ -69,6 +69,24 @@ When I still slept before 4 AM after padel, my recovery was high (~71%, n = 7).
 When padel ended with a late night, it was low (~47%, n = 9).
 The groups are small, but it fits the main result: **it's the bedtime, not the game.**
 
+### 4. Can I predict my recovery? ([`03_model.ipynb`](notebooks/03_model.ipynb))
+
+I tried to guess my morning recovery using only what I know when I wake up (last night's sleep, bedtime, and yesterday's sports).
+I did **not** use HRV or resting heart rate, because Whoop calculates recovery from them (that would be cheating).
+Models were tested in time order (time-series cross-validation), so they never learn from the future.
+
+| Model | Inputs | Average error (CV MAE) |
+|---|---|---|
+| Baseline | always guess my average | 14.7 points |
+| **A: Linear regression** | **sleep hours + bedtime** | **13.5 points** ✅ best |
+| B: Linear regression | sleep + yesterday's strain, sport, recovery | 14.2 points |
+| C: Random forest | sleep + yesterday's strain, sport, recovery | 14.4 points |
+
+![Model predictions](figures/model_predictions.png)
+
+- Recovery is **hard to predict** without HRV, but **sleep helps**: about **+7 points per extra hour of sleep**.
+- Adding sport information made the predictions **worse**, not better. Same message again: **sleep matters more than the sport.**
+
 ---
 
 ## Limitations
@@ -85,7 +103,7 @@ The groups are small, but it fits the main result: **it's the bedtime, not the g
 - [x] Export my Whoop data
 - [x] Clean the data and do EDA
 - [x] Hypothesis tests
-- [ ] Simple model to predict next-day recovery
+- [x] Simple model to predict recovery
 - [ ] Final summary and conclusions
 
 ---
@@ -102,7 +120,7 @@ jupyter notebook notebooks/
 ```
 dsa210project/
 ├── data/          # my Whoop export (CSV)
-├── notebooks/     # 01_eda.ipynb, 02_hypothesis_tests.ipynb
+├── notebooks/     # 01_eda, 02_hypothesis_tests, 03_model
 ├── figures/       # saved plots
 ├── requirements.txt
 └── README.md
