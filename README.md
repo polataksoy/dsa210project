@@ -101,6 +101,24 @@ Permutation importance, averaged over the 5 time-series folds, shows which input
 Sleep hours is the most important input by a wide margin. All the sport columns are close to zero.
 Bedtime adds almost nothing once sleep length is known, which matches H5.
 
+### 5. My recovery as a time series ([`04_time_series.ipynb`](notebooks/04_time_series.ipynb))
+
+My recovery is one value per day, so I also checked it with the time series tools from class.
+
+| Check | Method | Result |
+|---|---|---|
+| Trend over 120 days? | Decomposition + Spearman (day number vs recovery) | No clear trend (ρ ≈ −0.11, p ≈ 0.25) |
+| Memory from day to day? | ACF + Ljung-Box (lags 7 and 14) | No clear memory (p ≈ 0.29 and 0.21) |
+| Stationary? | ADF + KPSS | Yes, both tests agree |
+| Weekly pattern? | Kruskal-Wallis across days of the week | Saturday morning (after Friday night) is lowest, about 54.5% vs 61–69%, but not significant (p ≈ 0.18) |
+| Can ARIMA forecast it? | Last 24 days as test, compared with baselines | No: ARIMA models (MAE ≈ 16.0) are no better than guessing the average (16.1) |
+
+![Time series forecast](figures/ts_forecast.png)
+
+My recovery moves from day to day without a pattern over time, so there is nothing for a time series model to use.
+The missing memory also supports treating the days as independent in the hypothesis tests.
+To explain my recovery I need information about each night, and that was mainly sleep length.
+
 ---
 
 ## Conclusions
@@ -110,6 +128,7 @@ Bedtime adds almost nothing once sleep length is known, which matches H5.
 3. I found no clear effect of the type of sport or of how hard my day was. This does not prove there is no effect, because some groups are small.
 4. The padel result looks like a late-night effect rather than a padel effect, but the sample is small.
 5. Predicting recovery without HRV is hard. Sleep information helps a little; sport information did not help.
+6. As a time series, my recovery has no clear trend, memory or weekly pattern, so time series models cannot forecast it better than the average.
 
 ## Limitations
 
@@ -119,6 +138,7 @@ Bedtime adds almost nothing once sleep length is known, which matches H5.
 - Some groups are small (16 padel days), so small effects may be missed.
 - A non-significant result does not mean there is no effect. H3 and H4 only show that I could not find a clear effect in my data.
 - I chose the 4 AM cut-off after looking at the data (it is close to my median bedtime), so results based on it should be read with care.
+- 120 days (about 17 weeks) is short for a time series, so a small weekly effect could be missed.
 
 ---
 
@@ -134,7 +154,7 @@ jupyter notebook notebooks/
 ```
 dsa210project/
 ├── data/          # my Whoop export (CSV)
-├── notebooks/     # 01_eda, 02_hypothesis_tests, 03_model
+├── notebooks/     # 01_eda, 02_hypothesis_tests, 03_model, 04_time_series
 ├── figures/       # saved plots
 ├── requirements.txt
 └── README.md
