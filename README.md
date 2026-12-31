@@ -78,23 +78,23 @@ The groups are small, but the low recovery seems to go with the late nights afte
 
 I tried to guess my morning recovery using only what I know when I wake up: last night's sleep, my bedtime, and yesterday's sports.
 I did not use HRV or resting heart rate, because Whoop calculates recovery from them, so using them would be cheating.
-The models were tested in time order (time-series cross-validation), so they never learn from the future.
 
-| Model | Inputs | Average error (CV MAE) |
-|---|---|---|
-| Baseline | always guess my average | 14.7 points |
-| A: Linear regression | sleep hours + bedtime | 13.5 points (best) |
-| B: Linear regression | sleep + yesterday's strain, sport, recovery | 14.2 points |
-| C: Random forest | sleep + yesterday's strain, sport, recovery | 14.4 points |
+I followed the supervised learning workflow from class: I kept the last 24 days as a test set, chose the model with time-series cross-validation on the first 95 days only (so a model never learns from the future), and then tested once.
+
+| Model | Inputs | CV MAE (training days) | Test MAE | Test R² |
+|---|---|---|---|---|
+| Baseline | always guess my average | 14.1 | 16.1 | −0.02 |
+| A: Linear regression | sleep hours + bedtime | 12.8 (best, chosen) | 14.7 | 0.14 |
+| B: Linear regression | sleep + yesterday's strain, sport, recovery | 14.4 | 14.8 | 0.12 |
+| C: Random forest | sleep + yesterday's strain, sport, recovery | 14.0 | 13.8 | 0.21 |
 
 ![Model predictions](figures/model_predictions.png)
 
-Recovery is hard to predict without HRV. The best model is only about 1 point better than the baseline, and it uses sleep only.
-In cross-validation, adding sport information did not improve the predictions.
-On a single test period (the last 20% of days), the random forest was a little better (MAE 13.8 vs 14.7 for Model A).
-This did not hold in cross-validation, and all the differences are small, so I do not count it as a real improvement.
+Recovery is hard to predict without HRV. The chosen model (sleep only) beats the baseline by about 1.4 points on the test days, and its R² is low.
+In cross-validation, adding sport information made the predictions worse, not better.
+The random forest was a little better on the 24 test days, but it was worse in cross-validation and all the differences are small, so I do not count it as a real improvement.
 
-Permutation importance, averaged over the 5 time-series folds, shows which inputs the random forest uses:
+Permutation importance, averaged over the 5 time-series folds of the training days, shows which inputs the random forest uses:
 
 <img src="figures/feature_importance.png" width="550">
 
@@ -115,7 +115,7 @@ My recovery is one value per day, so I also checked it with the time series tool
 
 ![Time series forecast](figures/ts_forecast.png)
 
-My recovery moves from day to day without a pattern over time, so there is nothing for a time series model to use.
+My recovery moves from day to day without a clear pattern over time, so there is little for a time series model to use.
 The missing memory also supports treating the days as independent in the hypothesis tests.
 To explain my recovery I need information about each night, and that was mainly sleep length.
 
@@ -124,11 +124,11 @@ To explain my recovery I need information about each night, and that was mainly 
 ## Conclusions
 
 1. Sleep length is the clearest factor for my recovery: about +7 points per extra hour of sleep, in both the tests and the model.
-2. Late nights go with lower recovery, mostly because they are shorter nights. Whether the time itself matters is unclear.
+2. Late nights go with lower recovery, but a large part of this seems to come from the shorter sleep that goes with them. Whether the time itself matters is unclear.
 3. I found no clear effect of the type of sport or of how hard my day was. This does not prove there is no effect, because some groups are small.
 4. The padel result looks like a late-night effect rather than a padel effect, but the sample is small.
 5. Predicting recovery without HRV is hard. Sleep information helps a little; sport information did not help.
-6. As a time series, my recovery has no clear trend, memory or weekly pattern, so time series models cannot forecast it better than the average.
+6. As a time series, my recovery has no clear trend, memory or weekly pattern, and the ARIMA models I tried did not forecast it better than the average.
 
 ## Limitations
 
